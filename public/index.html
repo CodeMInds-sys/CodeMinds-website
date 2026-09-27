@@ -1,96 +1,665 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="ar">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الرئيسية - CodeMinds</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-    <link rel="stylesheet" href="./css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07111f" />
+  <meta name="description" content="Code Minds Backend — technologies, architecture and backend engineering by Abdullah Mohamed." />
+  <title>Code Minds — Backend Engineering</title>
+
+  <style>
+    :root{
+      --bg:#050b14;
+      --bg2:#081321;
+      --card:rgba(13,27,44,.72);
+      --card2:#0b1929;
+      --line:rgba(112,170,220,.16);
+      --text:#f4f8fc;
+      --muted:#91a5b9;
+      --blue:#28a9ff;
+      --cyan:#6fe3ff;
+      --green:#2ee6a6;
+      --shadow:0 25px 70px rgba(0,0,0,.34);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 80% 10%,rgba(40,169,255,.13),transparent 27%),
+        radial-gradient(circle at 15% 38%,rgba(111,227,255,.07),transparent 25%),
+        linear-gradient(180deg,#040a12 0%,#07111e 48%,#040a12 100%);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    .container{width:min(1160px,calc(100% - 40px));margin:auto}
+
+    /* Background */
+    .grid-bg{
+      position:fixed;inset:0;pointer-events:none;opacity:.18;z-index:-2;
+      background-image:
+        linear-gradient(rgba(80,150,210,.07) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(80,150,210,.07) 1px,transparent 1px);
+      background-size:55px 55px;
+      mask-image:linear-gradient(to bottom,black,transparent 90%);
+    }
+    .orb{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:-1}
+    .orb.one{width:280px;height:280px;background:rgba(0,139,255,.10);top:15%;left:-120px}
+    .orb.two{width:340px;height:340px;background:rgba(0,255,188,.06);bottom:4%;right:-170px}
+
+    /* Header */
+    header{
+      position:fixed;top:0;left:0;right:0;z-index:50;
+      background:rgba(4,10,18,.68);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid transparent;
+      transition:.3s;
+    }
+    header.scrolled{border-color:var(--line);background:rgba(4,10,18,.88)}
+    nav{height:76px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}
+    .brand-mark{
+      width:38px;height:38px;border:1px solid rgba(40,169,255,.45);
+      border-radius:11px;display:grid;place-items:center;
+      color:var(--blue);background:rgba(40,169,255,.08);
+      box-shadow:0 0 25px rgba(40,169,255,.1)
+    }
+    .brand-mark svg{width:22px}
+    .nav-links{display:flex;gap:28px;align-items:center}
+    .nav-links a{font-size:13px;color:var(--muted);transition:.2s}
+    .nav-links a:hover{color:#fff}
+    .nav-cta,.primary{
+      border:0;cursor:pointer;color:#03101b;font-weight:800;
+      background:linear-gradient(135deg,#38b8ff,#1687ff);
+      box-shadow:0 12px 35px rgba(25,145,255,.22);
+    }
+    .nav-cta{padding:11px 17px;border-radius:11px;font-size:13px}
+    .menu{display:none;background:none;border:0;color:#fff;cursor:pointer}
+
+    /* Hero */
+    .hero{padding:155px 0 90px;position:relative}
+    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:9px;
+      padding:8px 12px;border:1px solid rgba(40,169,255,.22);
+      background:rgba(40,169,255,.06);border-radius:999px;
+      color:#69ccff;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+      margin-bottom:22px;
+    }
+    .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}
+    h1{font-size:clamp(46px,6vw,78px);line-height:.98;letter-spacing:-3.8px;max-width:760px}
+    .gradient{background:linear-gradient(100deg,#fff 10%,#7adfff 48%,#1c99ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero-copy{font-size:17px;line-height:1.8;color:var(--muted);max-width:650px;margin:25px 0 31px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .primary,.secondary{padding:14px 20px;border-radius:13px;font-size:14px;display:inline-flex;align-items:center;gap:9px}
+    .secondary{
+      color:#d8e8f6;border:1px solid var(--line);background:rgba(255,255,255,.025);
+      cursor:pointer;
+    }
+    .secondary:hover{background:rgba(255,255,255,.06)}
+    .hero-note{display:flex;gap:18px;flex-wrap:wrap;margin-top:28px;color:#71869b;font-size:12px}
+    .hero-note span{display:flex;align-items:center;gap:7px}
+    .check{color:var(--green)}
+
+    /* Server visual */
+    .server-scene{
+      min-height:390px;position:relative;display:grid;place-items:center;
+    }
+    .ring{
+      position:absolute;width:370px;height:370px;border:1px solid rgba(40,169,255,.13);
+      border-radius:50%;box-shadow:0 0 90px rgba(40,169,255,.06) inset;
+      animation:spin 18s linear infinite;
+    }
+    .ring:before,.ring:after{content:"";position:absolute;border-radius:50%;border:1px dashed rgba(111,227,255,.11)}
+    .ring:before{inset:35px}.ring:after{inset:75px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .server-stack{position:relative;width:260px;z-index:2}
+    .server{
+      height:75px;border-radius:13px;border:1px solid rgba(79,172,235,.35);
+      background:linear-gradient(145deg,#10243a,#07111d);
+      margin:10px 0;box-shadow:0 18px 35px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.06);
+      display:flex;align-items:center;padding:0 18px;gap:13px;
+      transform:perspective(700px) rotateX(12deg);
+    }
+    .server i{width:8px;height:8px;border-radius:50%;background:#21d9a0;box-shadow:0 0 13px #21d9a0}
+    .server .bars{flex:1;display:flex;gap:6px}
+    .server .bars b{height:5px;width:32px;border-radius:4px;background:#1c80c5;opacity:.6}
+    .server .status{font-size:9px;color:#5f9fc9;letter-spacing:1px}
+    .floating{
+      position:absolute;border:1px solid var(--line);background:rgba(7,20,33,.82);
+      backdrop-filter:blur(12px);border-radius:12px;padding:10px 13px;font-size:11px;color:#a9c7dc;
+      box-shadow:var(--shadow)
+    }
+    .float-a{top:22px;right:10px}.float-b{bottom:32px;left:0}.float-c{bottom:75px;right:18px}
+    .floating strong{color:#fff;display:block;font-size:12px;margin-bottom:2px}
+
+    /* Sections */
+    section{padding:100px 0}
+    .section-head{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:35px}
+    .label{color:#42baff;text-transform:uppercase;font-size:11px;letter-spacing:1.7px;font-weight:800;margin-bottom:10px}
+    .section-title{font-size:clamp(30px,4vw,44px);letter-spacing:-1.8px}
+    .section-sub{max-width:560px;color:var(--muted);line-height:1.75;font-size:14px}
+
+    /* Stack */
+    .stack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .tech-card{
+      position:relative;overflow:hidden;padding:22px;border:1px solid var(--line);
+      background:linear-gradient(145deg,rgba(15,31,49,.84),rgba(7,16,27,.7));
+      border-radius:18px;min-height:150px;transition:.3s;
+    }
+    .tech-card:hover{transform:translateY(-5px);border-color:rgba(40,169,255,.4);box-shadow:0 18px 45px rgba(0,0,0,.2)}
+    .tech-icon{
+      width:43px;height:43px;border-radius:12px;display:grid;place-items:center;
+      color:#56c8ff;background:rgba(40,169,255,.08);border:1px solid rgba(40,169,255,.15);margin-bottom:17px;
+      font-weight:900;font-size:14px;
+    }
+    .tech-card h3{font-size:15px;margin-bottom:6px}
+    .tech-card p{font-size:11px;line-height:1.6;color:var(--muted)}
+    .tag{display:inline-block;margin-top:12px;padding:4px 7px;border-radius:6px;background:rgba(255,255,255,.045);color:#6f9fbe;font-size:9px}
+
+    /* Architecture */
+    .architecture{
+      border:1px solid var(--line);border-radius:26px;padding:28px;
+      background:linear-gradient(135deg,rgba(13,28,45,.85),rgba(5,12,21,.9));
+      box-shadow:var(--shadow)
+    }
+    .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:center}
+    .flow-node{
+      min-height:125px;border:1px solid var(--line);border-radius:16px;padding:18px;
+      display:flex;flex-direction:column;justify-content:center;background:rgba(255,255,255,.02);position:relative
+    }
+    .flow-node:not(:last-child):after{
+      content:"→";position:absolute;right:-19px;color:#3a9ed3;font-size:20px;z-index:2
+    }
+    .flow-node small{color:#48bfff;font-size:9px;text-transform:uppercase;letter-spacing:1.3px}
+    .flow-node strong{font-size:16px;margin:7px 0}
+    .flow-node span{font-size:11px;color:var(--muted);line-height:1.5}
+    .api-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+    .api-chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#8fcdf0;border:1px solid var(--line);background:#071321;padding:7px 9px;border-radius:8px}
+
+    /* Capabilities */
+    .cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+    .cap{
+      padding:25px;border-radius:18px;border:1px solid var(--line);background:rgba(10,22,36,.58)
+    }
+    .cap-num{font-family:ui-monospace,monospace;color:#238ed0;font-size:11px}
+    .cap h3{margin:18px 0 8px;font-size:17px}
+    .cap p{font-size:12px;line-height:1.75;color:var(--muted)}
+
+    /* Developer */
+    .developer{
+      border:1px solid rgba(40,169,255,.22);border-radius:28px;padding:35px;
+      background:
+        radial-gradient(circle at 85% 15%,rgba(40,169,255,.12),transparent 30%),
+        linear-gradient(135deg,#0b1a2a,#06101c);
+      display:grid;grid-template-columns:1.2fr .8fr;gap:35px;align-items:center;
+    }
+    .dev-label{font-size:10px;letter-spacing:1.5px;color:#4cbfff;text-transform:uppercase;font-weight:800}
+    .dev-name{font-size:38px;letter-spacing:-1.6px;margin:9px 0}
+    .dev-role{color:var(--muted);font-size:14px}
+    .dev-text{color:#8197ab;font-size:13px;line-height:1.8;margin:18px 0 23px;max-width:600px}
+    .contacts{display:flex;gap:10px;flex-wrap:wrap}
+    .contact{
+      display:inline-flex;align-items:center;gap:9px;padding:11px 14px;border-radius:11px;
+      border:1px solid var(--line);background:rgba(255,255,255,.025);font-size:12px
+    }
+    .contact:hover{border-color:rgba(40,169,255,.42);background:rgba(40,169,255,.06)}
+    .dev-avatar{
+      width:180px;height:180px;border-radius:50%;margin:auto;display:grid;place-items:center;
+      border:1px solid rgba(40,169,255,.35);background:
+      radial-gradient(circle at 35% 30%,#174c70,#081827 58%,#040b13);
+      box-shadow:0 0 80px rgba(40,169,255,.12),inset 0 0 40px rgba(40,169,255,.08);
+      font-size:52px;font-weight:900;color:#6dd7ff;
+    }
+
+    /* CTA/Footer */
+    .cta{text-align:center;padding:110px 0 95px}
+    .cta h2{font-size:clamp(34px,5vw,58px);letter-spacing:-2.5px}
+    .cta p{color:var(--muted);margin:17px auto 27px;max-width:580px;line-height:1.7}
+    footer{border-top:1px solid var(--line);padding:28px 0;color:#6f8295;font-size:11px}
+    .footer-row{display:flex;justify-content:space-between;gap:20px;align-items:center}
+    .footer-brand{color:#dbe8f2;font-weight:800}
+    .footer-links{display:flex;gap:17px}.footer-links a:hover{color:#fff}
+
+    /* Reveal */
+    .reveal{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+    .reveal.visible{opacity:1;transform:none}
+
+    /* Mobile */
+    @media(max-width:900px){
+      .hero-grid,.developer{grid-template-columns:1fr}
+      .hero{padding-top:125px}
+      .server-scene{min-height:330px}
+      .stack-grid{grid-template-columns:repeat(2,1fr)}
+      .flow{grid-template-columns:1fr 1fr}
+      .flow-node:nth-child(2):after{display:none}
+      .flow-node:nth-child(3):after{display:none}
+      .cap-grid{grid-template-columns:1fr}
+      .dev-avatar{order:-1}
+    }
+    @media(max-width:650px){
+      .container{width:min(100% - 28px,1160px)}
+      .nav-links{display:none;position:absolute;top:76px;left:14px;right:14px;padding:15px;border:1px solid var(--line);border-radius:15px;background:#07111d;flex-direction:column;align-items:stretch}
+      .nav-links.open{display:flex}
+      .nav-links a{padding:10px}
+      .nav-cta{display:none}.menu{display:block}
+      h1{font-size:46px;letter-spacing:-2.5px}
+      .hero-copy{font-size:15px}
+      .stack-grid{grid-template-columns:1fr 1fr}
+      .flow{grid-template-columns:1fr}
+      .flow-node:not(:last-child):after{content:"↓";right:auto;bottom:-22px;left:50%}
+      .developer{padding:25px}
+      .dev-name{font-size:31px}
+      .footer-row{flex-direction:column;align-items:flex-start}
+      .server-scene{transform:scale(.86);margin:-20px 0}
+      section{padding:78px 0}
+    }
+  </style>
 </head>
+
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-content">
-                <div class="logo">
-                    <a href="./index.html">
-                        <img src="./imgs/logo.png" alt="CodeMinds Logo">
-                    </a>
-                </div>
-                <div>
-                    <a href="./groups.htm" class="btn">عرض المجموعات</a>
-                </div>
-                <div id="authButtons" class="nav-buttons">
-                    <a href="./login.html" class="btn">تسجيل الدخول</a>
-                    <a href="./register.html" class="btn btn-primary">إنشاء حساب</a>
-                    <div class="google-login">
-                        <button id="googleLoginBtn" class="btn btn-google" type="button">
-                            <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google Logo" style="width:20px;vertical-align:middle;margin-left:8px;">
-                            تسجيل الدخول باستخدام جوجل
-                        </button>
-                    </div>
-                </div>
-                <div id="userMenu" style="display: none;">
-                    <span id="userName"></span>
-                    <button id="logoutButton" onclick="handleLogout()" class="btn" data-original-text="تسجيل الخروج">
-                        تسجيل الخروج
-                    </button>
-                </div>
-            </div>
+  <div class="grid-bg"></div>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+
+  <header id="header">
+    <div class="container">
+      <nav>
+        <a class="brand" href="#top" aria-label="Code Minds home">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 6 3 12l5 6M16 6l5 6-5 6M14 4l-4 16"/>
+            </svg>
+          </span>
+          <span>Code Minds</span>
+        </a>
+
+        <div class="nav-links" id="navLinks">
+          <a href="#stack">Tech Stack</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#developer">Developer</a>
         </div>
-    </nav>
 
-    <main>
-        <section class="hero-section">
-            <div class="container">
-                <h1>تعلم البرمجة مع CodeMinds</h1>
-                <p class="hero-text">منصة تعليمية متكاملة لتعلم البرمجة وتطوير المهارات</p>
-                <div class="hero-buttons">
-                    <a href="./register.html" class="btn btn-primary">ابدأ الآن مجاناً</a>
-                    <a href="#features" class="btn btn-secondary">تعرف على المزيد</a>
-                </div>
-            </div>
-        </section>
+        <a class="nav-cta" href="https://wa.me/201068782325?text=Hello%20Abdullah%2C%20I%20want%20to%20discuss%20a%20backend%20project." target="_blank" rel="noopener">
+          Contact Developer
+        </a>
+        <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
+      </nav>
+    </div>
+  </header>
 
-        <section id="features" class="features-section">
-            <div class="container">
-                <h2 class="section-title">مميزات المنصة</h2>
-                <div class="features-grid">
-                    <div class="feature-card">
-                        <h3>دورات تعليمية</h3>
-                        <p>دورات متنوعة في مختلف مجالات البرمجة</p>
-                    </div>
-                    <div class="feature-card">
-                        <h3>تدريب عملي</h3>
-                        <p>تطبيق عملي ومشاريع واقعية</p>
-                    </div>
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <div class="eyebrow"><span class="pulse"></span> Backend Engineering · Code Minds</div>
+          <h1>Powering Code Minds <span class="gradient">from the server side.</span></h1>
+          <p class="hero-copy">
+            A focused view of the backend technologies, architecture and API layers behind the Code Minds website —
+            built to handle authentication, users, courses, groups, students, purchases and more.
+          </p>
 
-                </div>
-            </div>
-        </section>
-    </main>
+          <div class="hero-actions">
+            <a class="primary" href="#stack">Explore Tech Stack <span>↓</span></a>
+            <a class="secondary" href="https://github.com/CodeMInds-sys/CodeMinds-website" target="_blank" rel="noopener">
+              View GitHub ↗
+            </a>
+          </div>
 
+          <div class="hero-note">
+            <span><b class="check">✓</b> Node.js Runtime</span>
+            <span><b class="check">✓</b> Express API</span>
+            <span><b class="check">✓</b> MongoDB + Mongoose</span>
+          </div>
+        </div>
 
-    <section class="courses-section">
-        <div class="container">
-            <h2 class="section-title">كورساتنا</h2>
-            <div class="courses-grid">
-                <!-- سيتم إضافة كورسات هنا ديناميكياً -->
-            </div>
-        </div>  
+        <div class="server-scene reveal">
+          <div class="ring"></div>
+          <div class="server-stack">
+            <div class="server"><i></i><div class="bars"><b></b><b></b><b></b></div><span class="status">API</span></div>
+            <div class="server"><i></i><div class="bars"><b></b><b></b><b></b></div><span class="status">DB</span></div>
+            <div class="server"><i></i><div class="bars"><b></b><b></b><b></b></div><span class="status">AUTH</span></div>
+          </div>
+          <div class="floating float-a"><strong>Express</strong>REST API Layer</div>
+          <div class="floating float-b"><strong>MongoDB</strong>Document Database</div>
+          <div class="floating float-c"><strong>Passport + JWT</strong>Authentication</div>
+        </div>
+      </div>
     </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-    <script src="./js/utils/logger.js"></script>
-    <script src="./js/utils.js"></script>
-    <script src="./js/home.js"></script>
-    <script>
-        document.getElementById('googleLoginBtn').onclick = function() {
-            // غير الرابط حسب بيئة الباك اند (لوكال أو production)
-            window.location.href = 'http://localhost:4000/api/auth/google';
-            // أو لو على Vercel:
-            // window.location.href = 'https://code-minds-website.vercel.app/api/auth/google';
-        };
-    </script>
+    <!-- STACK -->
+    <section id="stack">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="label">01 · Technology Stack</div>
+            <h2 class="section-title">Tools used in the backend</h2>
+          </div>
+          <p class="section-sub">
+            The cards below reflect the backend dependencies and implementation visible in the Code Minds repository.
+          </p>
+        </div>
+
+        <div class="stack-grid">
+          <article class="tech-card reveal">
+            <div class="tech-icon">JS</div>
+            <h3>Node.js</h3>
+            <p>Server-side JavaScript runtime powering the application.</p>
+            <span class="tag">Runtime</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">EX</div>
+            <h3>Express.js</h3>
+            <p>HTTP server and REST API framework used for routing and middleware.</p>
+            <span class="tag">API Framework</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">DB</div>
+            <h3>MongoDB</h3>
+            <p>Document database used for application data.</p>
+            <span class="tag">Database</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">MG</div>
+            <h3>Mongoose</h3>
+            <p>ODM layer for MongoDB models, queries and relationships.</p>
+            <span class="tag">ODM</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">JWT</div>
+            <h3>JSON Web Token</h3>
+            <p>Token-based authentication support through the JWT package.</p>
+            <span class="tag">Authentication</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">P</div>
+            <h3>Passport.js</h3>
+            <p>Authentication middleware, including Google OAuth integration.</p>
+            <span class="tag">OAuth</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">BC</div>
+            <h3>bcryptjs</h3>
+            <p>Password hashing utility included in the backend stack.</p>
+            <span class="tag">Security</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">RD</div>
+            <h3>Redis</h3>
+            <p>Redis client included for fast in-memory data and caching workflows.</p>
+            <span class="tag">Cache</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">CL</div>
+            <h3>Cloudinary</h3>
+            <p>Cloud media management and storage integration.</p>
+            <span class="tag">Media</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">UP</div>
+            <h3>Multer</h3>
+            <p>Multipart file-upload handling for backend requests.</p>
+            <span class="tag">Uploads</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">✉</div>
+            <h3>Nodemailer</h3>
+            <p>Email delivery support from the Node.js backend.</p>
+            <span class="tag">Email</span>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-icon">AI</div>
+            <h3>Google GenAI</h3>
+            <p>Google Generative AI package included for AI-powered features.</p>
+            <span class="tag">AI Integration</span>
+          </article>
+        </div>
+
+        <div class="api-list reveal" style="margin-top:18px">
+          <span class="api-chip">CORS</span>
+          <span class="api-chip">dotenv</span>
+          <span class="api-chip">Google APIs</span>
+          <span class="api-chip">Mega.js</span>
+          <span class="api-chip">multer-storage-cloudinary</span>
+          <span class="api-chip">serverless-http</span>
+          <span class="api-chip">Nodemon</span>
+          <span class="api-chip">Logger</span>
+          <span class="api-chip">Path</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section id="architecture">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="label">02 · Backend Architecture</div>
+            <h2 class="section-title">Request → API → Data</h2>
+          </div>
+          <p class="section-sub">
+            The application starts an Express server, applies middleware, connects to MongoDB through Mongoose,
+            and exposes multiple API route groups.
+          </p>
+        </div>
+
+        <div class="architecture reveal">
+          <div class="flow">
+            <div class="flow-node">
+              <small>01 · Runtime</small>
+              <strong>Node.js</strong>
+              <span>Server process and application runtime.</span>
+            </div>
+            <div class="flow-node">
+              <small>02 · API</small>
+              <strong>Express.js</strong>
+              <span>Middleware, CORS, JSON parsing and routing.</span>
+            </div>
+            <div class="flow-node">
+              <small>03 · Models</small>
+              <strong>Mongoose</strong>
+              <span>Models and database operations.</span>
+            </div>
+            <div class="flow-node">
+              <small>04 · Data</small>
+              <strong>MongoDB</strong>
+              <span>Persistent application data.</span>
+            </div>
+          </div>
+
+          <div class="api-list">
+            <span class="api-chip">/api/auth</span>
+            <span class="api-chip">/api/users</span>
+            <span class="api-chip">/api/courses</span>
+            <span class="api-chip">/api/instructors</span>
+            <span class="api-chip">/api/groups</span>
+            <span class="api-chip">/api/students</span>
+            <span class="api-chip">/api/requests</span>
+            <span class="api-chip">/api/questions</span>
+            <span class="api-chip">/api/feedback</span>
+            <span class="api-chip">/api/courseProgress</span>
+            <span class="api-chip">/api/packages</span>
+            <span class="api-chip">/api/purchases</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPABILITIES -->
+    <section id="capabilities">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="label">03 · What the backend handles</div>
+            <h2 class="section-title">Built around real product workflows</h2>
+          </div>
+          <p class="section-sub">
+            The route structure and models cover the core learning-platform workflows used by Code Minds.
+          </p>
+        </div>
+
+        <div class="cap-grid">
+          <article class="cap reveal">
+            <div class="cap-num">01 / AUTH</div>
+            <h3>Authentication & Users</h3>
+            <p>Authentication routes, users, Passport initialization and token-based security dependencies.</p>
+          </article>
+
+          <article class="cap reveal">
+            <div class="cap-num">02 / LEARNING</div>
+            <h3>Courses & Instructors</h3>
+            <p>Course and instructor APIs plus models for lectures and learning content.</p>
+          </article>
+
+          <article class="cap reveal">
+            <div class="cap-num">03 / STUDENTS</div>
+            <h3>Students & Groups</h3>
+            <p>Student, group and enrollment-request flows connected through dedicated API routes.</p>
+          </article>
+
+          <article class="cap reveal">
+            <div class="cap-num">04 / PROGRESS</div>
+            <h3>Course Progress</h3>
+            <p>Course and lecture progress models support tracking learning activity and task state.</p>
+          </article>
+
+          <article class="cap reveal">
+            <div class="cap-num">05 / COMMERCE</div>
+            <h3>Packages & Purchases</h3>
+            <p>Dedicated package and purchase routes provide a backend layer for paid offerings.</p>
+          </article>
+
+          <article class="cap reveal">
+            <div class="cap-num">06 / PLATFORM</div>
+            <h3>Uploads, Email & Media</h3>
+            <p>File uploads, Cloudinary integration and Nodemailer are included as backend capabilities.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEVELOPER -->
+    <section id="developer">
+      <div class="container">
+        <div class="developer reveal">
+          <div>
+            <div class="dev-label">Backend Developer</div>
+            <h2 class="dev-name">Abdullah Mohamed</h2>
+            <div class="dev-role">Backend Developer · Code Minds</div>
+            <p class="dev-text">
+              Responsible for the backend side of the Code Minds website — APIs, server-side logic,
+              database integration, authentication flows and supporting backend services.
+            </p>
+
+            <div class="contacts">
+              <a class="contact" href="https://wa.me/201068782325?text=Hello%20Abdullah%2C%20I%20want%20to%20discuss%20a%20backend%20project." target="_blank" rel="noopener">
+                <span>◉</span> WhatsApp
+              </a>
+              <a class="contact" href="https://www.linkedin.com/in/abdullah-mohamed-295b02247/" target="_blank" rel="noopener">
+                <span>in</span> LinkedIn
+              </a>
+              <a class="contact" href="https://github.com/CodeMInds-sys/CodeMinds-website" target="_blank" rel="noopener">
+                <span>⌘</span> GitHub Repository
+              </a>
+              <button class="contact" id="copyPhone" type="button">
+                <span>▣</span> Copy Phone
+              </button>
+            </div>
+            <div id="copyMessage" style="color:#45d8a6;font-size:11px;margin-top:10px;min-height:16px"></div>
+          </div>
+
+          <div class="dev-avatar" aria-label="Abdullah Mohamed">AM</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+      <div class="container reveal">
+        <div class="label">Let's build</div>
+        <h2>Need a backend that can <span class="gradient">scale?</span></h2>
+        <p>Connect with Abdullah Mohamed to discuss backend development, APIs, databases and server-side solutions.</p>
+        <a class="primary" href="https://wa.me/201068782325?text=Hello%20Abdullah%2C%20I%20want%20to%20discuss%20a%20backend%20project." target="_blank" rel="noopener">
+          Start a Conversation ↗
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div><span class="footer-brand">Code Minds</span> · Backend Engineering</div>
+      <div class="footer-links">
+        <a href="#stack">Stack</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#developer">Abdullah</a>
+        <a href="https://github.com/CodeMInds-sys/CodeMinds-website" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <div>© <span id="year"></span> Code Minds</div>
+    </div>
+  </footer>
+
+  <script>
+    // Header state
+    const header = document.getElementById("header");
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 15);
+    });
+
+    // Mobile navigation
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+    menuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
+    navLinks.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => navLinks.classList.remove("open"));
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if(entry.isIntersecting){
+          setTimeout(() => entry.target.classList.add("visible"), Math.min(index * 45, 220));
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .12 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Copy phone
+    const copyBtn = document.getElementById("copyPhone");
+    const copyMessage = document.getElementById("copyMessage");
+    copyBtn.addEventListener("click", async () => {
+      try{
+        await navigator.clipboard.writeText("01068782325");
+        copyMessage.textContent = "Phone number copied ✓";
+      }catch{
+        copyMessage.textContent = "Phone: 01068782325";
+      }
+      setTimeout(() => copyMessage.textContent = "", 2200);
+    });
+
+    // Current year
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
 </body>
-</html> 
+</html>
