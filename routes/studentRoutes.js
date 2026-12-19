@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const { auth } = require('../middlewares/jwt');
 const checkRole = require('../middlewares/checkRole');
 const studentController = require('../controllers/studentController');
 const requestsController = require('../controllers/requestsController');
+const { auth } = require('../middlewares/jwt');
 
 router.use(auth);
 

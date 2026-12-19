@@ -3,16 +3,16 @@ const router = express.Router();
 const packageController = require('../controllers/packageController');
 const { auth } = require('../middlewares/jwt');
 const checkRole = require('../middlewares/checkRole');
-
+router.use(auth);
 router
     .route('/')
     .get(packageController.getPackages)
-    .post(auth, checkRole('manager', 'admin'), packageController.createPackage);
+    .post( checkRole('manager', 'admin'), packageController.createPackage);
 
 router
     .route('/:id')
     .get(packageController.getPackage)
-    .put(auth, checkRole('manager', 'admin'), packageController.updatePackage)
-    .delete(auth, checkRole('manager', 'admin'), packageController.deletePackage);
+    .put( checkRole('manager', 'admin'), packageController.updatePackage)
+    .delete( checkRole('manager', 'admin'), packageController.deletePackage);
 
 module.exports = router;

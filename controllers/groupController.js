@@ -16,6 +16,7 @@ const Package = require('../models/package');
 const { setCache, getCache, delCache } = require('../utils/redisClient');
 const normalizePhone = require('../utils/normalizePhone');
 const path = require('path');
+const sendEmail = require('../utils/sendEmail');
 
 
 // cache keys
@@ -64,6 +65,39 @@ exports.createGroup = asyncHandler(async (req, res) => {
     });
 });
 
+
+exports.addGroupByInstructor = asyncHandler(async (req, res) => {
+    const instructorId = req.user._id;
+    const { title, startDate, endDate, totalSeats, courseId, } = req.body;
+    const group = await new Group({
+        title,
+        startDate,
+        endDate,
+        totalSeats,
+        instructor:instructorId,
+        course:courseId,
+    });
+
+
+    const course = await Course.findById(courseId);
+    if (!course) {
+        throw new AppError("course not found", 404);
+    }
+    course.availableGroups.push(group._id);
+    await course.save();
+    
+    await group.save();
+
+    await delCache(`groups`);
+    await delCache(`groupsOfInstructor:${instructorId}`);
+    await delCache(`groups:${group.status}`);
+
+    res.status(201).json({
+        success: true,
+        data: group,
+        message: 'group created successfully'
+    });
+});
 
 exports.getGroups = asyncHandler(async (req, res) => {
 
@@ -658,6 +692,23 @@ exports.addLectureToGroup = asyncHandler(async (req, res) => {
     }
     if (!group.course) {
         throw new AppError('course not found', 404);
+    }
+    if(group.lectures.length >= group.numberOfLectures ){
+        let msg=await fs.readFile(
+            path.join(__dirname,"../public/email/responses/message.html")
+            ,"utf-8" 
+        )
+        msg =msg.replace('{{message}}',`${group.title } is complete lectures with id: ${group._id}`)
+        msg=msg.replace('{{subject}}',"group complete lectures")
+
+        await sendEmail({
+            email,
+            subject: 'group complete lectures',
+            html: msg
+        }); 
+        
+        throw new AppError('group comlete lecture', 400);
+
     }
     const lecture = await new Lecture({
         title,

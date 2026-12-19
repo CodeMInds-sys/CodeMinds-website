@@ -40,6 +40,9 @@ const groupSchema = new Schema({
         type:mongoose.Schema.Types.ObjectId,
         ref:"Lecture"
     }],
+    numberOfLectures:{
+        type:Number,
+    }
 
     
 })

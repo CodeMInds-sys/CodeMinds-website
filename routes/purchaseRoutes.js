@@ -6,12 +6,12 @@ const purchaseController = require('../controllers/purchaseController');
 const { upload } = require('../utils/fileUpload');
 
 const uploadImage = upload(['image/jpeg', 'image/png', 'image/jpg']);
-// router.use(auth); // حماية جميع routes الكورسات
+router.use(auth); // حماية جميع routes الكورسات
 
 // routes للمدير والمحاضر
 router.post('/uploadPaymentProof/admin', 
     // auth,
-    // checkRole('manager', 'instructor'), 
+    checkRole('manager', 'admin'), 
     uploadImage.single('proofImage'), // middleware لرفع الصورة
     purchaseController.uploadPaymentProofByAdmin
 );
@@ -28,7 +28,9 @@ router.post('/uploadPaymentProof/admin',
 //     courseController.deleteCourse);
 
 // // routes عامة (مع التحقق من تسجيل الدخول)
-router.get('/', purchaseController.getAllPurchases);
+router.get('/',
+        checkRole('manager', 'admin'), 
+         purchaseController.getAllPurchases);
 // router.get('/:id', courseController.getCourse);
 
 module.exports = router; 

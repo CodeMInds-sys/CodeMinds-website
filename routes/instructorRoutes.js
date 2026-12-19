@@ -9,20 +9,22 @@ const uploadFile = upload(['application/pdf','image/jpeg', 'image/png', 'image/j
 const checkRole = require('../middlewares/checkRole');
 const Logger = require('../utils/logger');
 
+router.use(auth);
+
 router.route('/:status')
     .get(instructorController.getInstructors); 
     
     
 router.route('/create')
-    .post(auth, uploadFile.single('cv'), instructorController.createInstructor);
+    .post( uploadFile.single('cv'), instructorController.createInstructor);
 
 
 
 router.route('/instructor/:id')
     .get(instructorController.getInstructor)
-    .put(auth, instructorController.updateInstructor)
-    .delete(auth, instructorController.deleteInstructor)
-    .patch( instructorController.acceptORrejectInstructor);
+    .put(checkRole(['manager']), instructorController.updateInstructor)
+    .delete(checkRole(['manager']), instructorController.deleteInstructor)
+    .patch(checkRole(['manager']),instructorController.acceptORrejectInstructor);
 //auth,checkRole(['manager']),
 module.exports = router;
 

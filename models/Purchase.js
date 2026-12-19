@@ -10,7 +10,7 @@ const PackagePurchaseSchema = new mongoose.Schema({
   package: { 
     type: mongoose.Schema.Types.ObjectId, 
     ref: 'Package', 
-    required: true 
+    // required: true 
   },
 
   requiredAmount: { type: Number, required: true },
