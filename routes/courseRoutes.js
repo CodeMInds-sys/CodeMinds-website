@@ -6,6 +6,10 @@ const courseController = require('../controllers/courseController');
 const { upload } = require('../utils/fileUpload');
 
 const uploadImage = upload(['image/jpeg', 'image/png', 'image/jpg']);
+
+router.get('/', courseController.getCourses);
+router.get('/:id', courseController.getCourse);
+
 router.use(auth); // حماية جميع routes الكورسات
 
 // routes للمدير والمحاضر
@@ -28,7 +32,5 @@ router.delete('/:id',
     courseController.deleteCourse);
 
 // routes عامة (مع التحقق من تسجيل الدخول)
-router.get('/', courseController.getCourses);
-router.get('/:id', courseController.getCourse);
 
 module.exports = router; 

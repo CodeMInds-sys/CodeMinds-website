@@ -23,6 +23,7 @@ exports.getInstructors = asyncHandler(async (req, res) => {
     }
     res.status(200).json({
         success: true,
+        message: 'instructors fetched successfully',
         data: instructors
     });
 });

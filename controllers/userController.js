@@ -79,7 +79,11 @@ const showAllUsers = asyncHandler(async (req, res) => {
     // .populate('profi')
     res.status(200).json({
         success: true,
-        users
+        message: "users fetched successfully",
+        users,
+        // نفس البيانات تحت المفتاح الموحد data. users سايبها زي ما هي
+        // عشان الواجهة الحالية اللي بتقرا data.users متتأثرش.
+        data: users
     });
 });
 

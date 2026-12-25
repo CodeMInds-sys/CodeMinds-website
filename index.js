@@ -4,6 +4,7 @@ dotenv.config();
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const { fail } = require("./utils/apiResponse");
 
 // Database and utilities
 const connectMongoose = require("./utils/connectMongoose");
@@ -61,12 +62,16 @@ app.use("/api/feedback", feedbackRoutes);
 app.use("/api/courseProgress", courseProgressRoutes);
 app.use("/api/packages", packageRoutes);
 app.use("/api/purchases", purchaseRoutes);
+// اسم بديل (alias) للمسار المفرد: الواجهة بتنده /api/instructor في مكانين
+app.use("/api/instructor", instructorRoutes);
  
 
 // 404 Handler
-app.get("*", (req, res) => {
+// قبل كده كان بيرجع نص عادي مش JSON، فأي مسار غلط كان بيكسر
+// response.json() في الواجهة وتطلع رسالة شبكة مضللة.
+app.use((req, res) => {
   Logger.info("Root endpoint accessed");
-  res.send("not found api");
+  return fail(res, 404, "المسار غير موجود");
 });
   
 const dns = require('dns');

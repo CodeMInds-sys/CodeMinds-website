@@ -11,6 +11,15 @@ const Logger = require('../utils/logger');
 
 router.use(auth);
 
+// القايمة كلها. الواجهة بتنده GET /api/instructor ومكانش موجود خالص.
+// من غير status بيرجع كل المحاضرين اللي ليهم بروفايل.
+router.get("/", instructorController.getInstructors);
+
+// تحديث حالة محاضر (قبول/رفض). الواجهة بتنده
+// PATCH /api/instructors/:id/status، والراوت القديم
+// PATCH /api/instructors/instructor/:id شغال زي ما هو.
+router.patch("/:id/status", checkRole("manager"), instructorController.acceptORrejectInstructor);
+
 router.route('/:status')
     .get(instructorController.getInstructors); 
     
